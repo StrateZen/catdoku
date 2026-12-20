@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-title" content="Catdoku">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <title>Catdoku</title>
-<meta name="claude:search" content="Catdoku is a cat-themed puzzle game with a classic 9x9 number Sudoku and a Cat Rooms logic mode where you place one cat per row, column and colored room. Players tap squares, use notes, hints, undo and daily puzzles, with stats and badges. Soft pastel boards with a friendly cartoon cat. No ads.">
+<meta name="claude:search" content="Catdoku is a cat-themed puzzle game with a classic 9x9 Sudoku played with nine different cats instead of numbers and a Cat Rooms logic mode where you place one cat per row, column and colored room. Players tap squares, use notes, hints, undo and daily puzzles, with stats and badges. Soft pastel boards with a friendly cartoon cat. No ads.">
 <link rel="icon" type="image/png" id="lnkIcon">
 <link rel="apple-touch-icon" id="lnkTouch" href="icon.png">
 <link rel="manifest" href="manifest.json">
@@ -65,14 +65,16 @@ h2{font-size:22px;margin:6px 0 10px}
 .cell{position:relative;display:flex;align-items:center;justify-content:center;border-right:1px solid var(--line);border-bottom:1px solid var(--line);font-size:min(6.4vw,29px);font-weight:700;user-select:none;-webkit-user-select:none;cursor:pointer;color:var(--ink)}
 .cell.c2,.cell.c5{border-right:2.5px solid var(--thick)}.cell.c8{border-right:0}
 .cell.r2,.cell.r5{border-bottom:2.5px solid var(--thick)}.cell.r8{border-bottom:0}
-.cell.area{background:var(--area)}.cell.same{background:var(--same)}.cell.sel{background:var(--sel)}
+.cell.given{background:var(--chip)}.cell.area{background:var(--area)}.cell.same{background:var(--same)}.cell.sel{background:var(--sel)}
 .cell.user{color:var(--user)}.cell.wrong{color:var(--bad);background:var(--badbg)}.cell.wrong.sel{background:var(--sel)}
-.cell.conflict span{text-decoration:underline wavy var(--bad)}
+.cell .tk{width:86%;height:86%;display:block}
+.cell.conflict .tk{filter:drop-shadow(0 0 2px var(--bad)) drop-shadow(0 0 2px var(--bad))}
 .cell.flash{animation:flash .6s ease}
 @keyframes flash{50%{background:#ffe9a8}}
 .notes{position:absolute;inset:1px;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);font-size:min(2.7vw,12px);font-weight:600;color:var(--muted)}
-.notes i{font-style:normal;display:flex;align-items:center;justify-content:center}
-.notes i.hn{color:var(--accent);font-weight:800}
+.notes i{font-style:normal;display:flex;align-items:center;justify-content:center;border-radius:50%}
+.notes i svg{width:92%;height:92%}
+.notes i.hn{background:var(--sel)}
 .tools{display:flex;justify-content:space-between;width:min(94vw,470px);margin:10px 0 6px;gap:6px}
 .tool{display:flex;flex-direction:column;align-items:center;font-size:12px;color:var(--muted);flex:1;gap:3px;position:relative}
 .tool .ic{width:46px;height:46px;border-radius:14px;background:var(--panel);display:flex;align-items:center;justify-content:center}
@@ -80,10 +82,11 @@ h2{font-size:22px;margin:6px 0 10px}
 .tool.on .ic{background:var(--accent2);color:#fff}
 .tool .badge{position:absolute;top:-4px;right:calc(50% - 30px);background:var(--accent);color:#fff;font-size:10px;font-weight:800;border-radius:8px;padding:1px 5px}
 .pad{display:grid;grid-template-columns:repeat(9,1fr);gap:5px;width:min(94vw,470px)}
-.pad button{background:var(--panel);border-radius:12px;height:58px;font-size:26px;font-weight:700;color:var(--user);display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1}
-.pad button small{font-size:10px;color:var(--muted);font-weight:600;margin-top:3px}
+.pad button{background:var(--panel);border-radius:12px;height:58px;padding:4px 2px;display:flex;align-items:center;justify-content:center}
+.pad button svg{width:100%;max-width:44px;height:auto}
 .pad button.gone{opacity:.25}
-.pad.notesmode button{color:var(--accent2)}
+.pad.notesmode button{background:var(--chip);outline:2px dashed var(--accent2);outline-offset:-3px}
+.pad.notesmode button svg{transform:scale(.72)}
 .rboard{display:grid;width:min(94vw,470px);aspect-ratio:1/1;border:3px solid var(--thick);border-radius:12px;overflow:hidden}
 .rcell{position:relative;display:flex;align-items:center;justify-content:center;cursor:pointer;user-select:none;-webkit-user-select:none}
 .rcell svg{width:78%;height:78%}
@@ -133,6 +136,9 @@ table.st td:first-child,table.st th:first-child{text-align:left}
 .pausecover.on{display:flex}
 .wrapb{position:relative}
 .streakline{font-weight:700;color:var(--accent)}
+.catrow{display:grid;grid-template-columns:repeat(9,1fr);gap:4px;margin:6px 0}
+.catrow div{text-align:center;font-size:9px;color:var(--muted)}
+.catrow svg{width:100%;height:auto}
 .foot{font-size:11px;color:var(--muted);margin-top:10px;text-align:center}
 </style>
 </head>
@@ -142,13 +148,13 @@ table.st td:first-child,table.st th:first-child{text-align:left}
 <section class="screen on" id="home">
   <div class="mascot" id="homeCat"></div>
   <h1>Cat<b>doku</b></h1>
-  <div class="sub">Number puzzles with a furry friend. No ads, no waiting, works offline.</div>
+  <div class="sub">Cat puzzles with a furry friend. No ads, no waiting, works offline.</div>
   <div class="card" id="continueCard" style="display:none">
     <h3>Pick up where you left off</h3>
     <div class="row" id="continueRow"></div>
   </div>
   <div class="card">
-    <h3>Classic Catdoku <small>9x9 number puzzle</small></h3>
+    <h3>Classic Catdoku <small>nine cats, no numbers</small></h3>
     <div class="row">
       <button class="btn" data-new="easy">Easy</button>
       <button class="btn" data-new="medium">Medium</button>
@@ -249,13 +255,15 @@ table.st td:first-child,table.st th:first-child{text-align:left}
 <section class="screen" id="help">
   <div class="topbar"><button class="iconbtn" data-go="home" aria-label="Home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><h2>How to play</h2><span style="width:40px"></span></div>
   <div class="card rules"><h3>Classic Catdoku</h3>
-    <p>Fill the grid so every row, every column and every 3x3 box has the numbers 1 to 9 exactly once.</p>
+    <p>Fill the grid so every row, every column and every 3x3 box has all nine cats exactly once.</p>
+    <div class="catrow" id="helpCats"></div>
+
     <ul>
-      <li>Tap a square, then tap a number.</li>
-      <li><b>Notes</b> lets you jot small maybe-numbers in a square.</li>
-      <li><b>Auto notes</b> fills in every possible number for you.</li>
+      <li>Tap a square, then tap a cat.</li>
+      <li><b>Notes</b> lets you jot tiny maybe-cats in a square.</li>
+      <li><b>Auto notes</b> fills in every cat that could fit.</li>
       <li><b>Hint</b> fills one square and tells you why. Hints are free and unlimited.</li>
-      <li>A wrong number turns red and costs a life. Three wrong numbers and the round ends, but you can keep going for free.</li>
+      <li>A wrong cat turns red and costs a life. Three wrong cats and the round ends, but you can keep going for free.</li>
       <li><b>Zen mode</b> turns off the timer and lives.</li>
     </ul>
   </div>
@@ -455,6 +463,38 @@ function catSVG(mood,coat){
 </svg>`;
 }
 
+
+/* ================= the nine puzzle cats ================= */
+const CATS9=[null,
+  {name:'Ginger',f:'#f39a3d',ink:'#4a2a14',x:'stripes'},
+  {name:'Snowball',f:'#ffffff',ink:'#33415c',eye:'#4aa3e8',x:'outline'},
+  {name:'Shadow',f:'#34333b',ink:'#f3ead0',eye:'#f5d23e',x:'slit'},
+  {name:'Smokey',f:'#9ea7b1',ink:'#2e3540',x:'bell'},
+  {name:'Cocoa',f:'#8b5a3a',ink:'#f6e6d6',x:'spot'},
+  {name:'Patches',f:'#fff5e8',ink:'#3a2c24',x:'calico'},
+  {name:'Tux',f:'#26252c',ink:'#26252c',eye:'#7fd06b',x:'tux'},
+  {name:'Rosie',f:'#f6a8c8',ink:'#5a2440',x:'bow'},
+  {name:'Bluebell',f:'#86b8ec',ink:'#1f3a5c',x:'glasses'}];
+function tokenSVG(d){const C=CATS9[d],eye=C.eye||C.ink;let x='',top='';
+  const ol=C.x==='outline'?' stroke="#9aa6bb" stroke-width="1.6"':'';
+  if(C.x==='stripes')x='<path d="M17 9v5M20 8v6M23 9v5" stroke="#c86a17" stroke-width="2" stroke-linecap="round"/>';
+  if(C.x==='spot')x='<ellipse cx="27" cy="15" rx="4" ry="3.2" fill="#5e3a22"/>';
+  if(C.x==='calico')x='<path d="M7 20q1-9 9-10q-1 7-9 10z" fill="#ef9a45"/><path d="M33 19q-2-8-9-9q2 7 9 9z" fill="#3b3438"/>';
+  if(C.x==='tux')x='<path d="M20 22q-7 1-8 8q8 5 16 0q-1-7-8-8z" fill="#fbf8f2"/>';
+  if(C.x==='bell')top='<path d="M11 32q9 4 18 0" stroke="#e2453f" stroke-width="2.6" fill="none" stroke-linecap="round"/><circle cx="20" cy="35" r="2.6" fill="#f4c430" stroke="#b8901a" stroke-width=".8"/>';
+  if(C.x==='bow')top='<path d="M24 9l-5-3v6zM24 9l5-3v6z" fill="#e2337a"/><circle cx="24" cy="9" r="1.8" fill="#b81f5c"/>';
+  let eyes='<ellipse cx="14.5" cy="20" rx="2.4" ry="2.9" fill="'+eye+'"/><ellipse cx="25.5" cy="20" rx="2.4" ry="2.9" fill="'+eye+'"/><circle cx="15.3" cy="19" r=".8" fill="#fff"/><circle cx="26.3" cy="19" r=".8" fill="#fff"/>';
+  if(C.x==='slit')eyes+='<ellipse cx="14.5" cy="20" rx=".7" ry="2.3" fill="#222"/><ellipse cx="25.5" cy="20" rx=".7" ry="2.3" fill="#222"/>';
+  if(C.x==='glasses')top='<circle cx="14.5" cy="20" r="4.6" fill="none" stroke="#1f3a5c" stroke-width="1.6"/><circle cx="25.5" cy="20" r="4.6" fill="none" stroke="#1f3a5c" stroke-width="1.6"/><path d="M19.1 20h1.8" stroke="#1f3a5c" stroke-width="1.6"/>';
+  const ear=C.x==='tux'||C.x==='slit'?'#c98b97':'#f7c1c6';
+  return '<svg viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">'+
+   '<path d="M6 20L8 3L18 11Z" fill="'+C.f+'"'+ol+'/><path d="M34 20L32 3L22 11Z" fill="'+C.f+'"'+ol+'/>'+
+   '<path d="M9 14L10 7L15 11Z" fill="'+ear+'"/><path d="M31 14L30 7L25 11Z" fill="'+ear+'"/>'+
+   '<ellipse cx="20" cy="22" rx="15" ry="13" fill="'+C.f+'"'+ol+'/>'+x+eyes+
+   '<path d="M18.5 24.5h3l-1.5 1.6z" fill="#f08a96"/><path d="M17.5 27q1.25 1.6 2.5 0q1.25 1.6 2.5 0" stroke="'+C.ink+'" stroke-width="1.1" fill="none" stroke-linecap="round"/>'+top+'</svg>'}
+const TOK=[''];for(let d=1;d<=9;d++)TOK.push(tokenSVG(d));
+const CN=d=>CATS9[d].name;
+
 /* ================= sound & buzz ================= */
 let actx=null;
 function tone(freq,dur,type,delay,vol){
@@ -515,7 +555,7 @@ function totalWins(){return Object.values(store.stats).reduce((a,s)=>a+s.won,0)}
 /* ================= SUDOKU GAME ================= */
 let G=null;const cellEls=[];const flashSet=new Map();
 function buildBoard(){const b=$('#board');for(let i=0;i<81;i++){const d=document.createElement('div');d.className='cell';d.addEventListener('click',()=>selectCell(i));b.appendChild(d);cellEls.push(d)}
-  const pad=$('#pad');for(let d=1;d<=9;d++){const bt=document.createElement('button');bt.dataset.d=d;bt.innerHTML=d+'<small></small>';bt.addEventListener('click',()=>inputDigit(d));pad.appendChild(bt)}}
+  const pad=$('#pad');for(let d=1;d<=9;d++){const bt=document.createElement('button');bt.dataset.d=d;bt.innerHTML=TOK[d];bt.setAttribute('aria-label',CATS9[d].name);bt.title=CATS9[d].name;bt.addEventListener('click',()=>inputDigit(d));pad.appendChild(bt)}}
 function newSudoku(diff,daily){
   const seed=daily?hashStr('catdoku-sudoku-'+daily):rndSeed();
   const p=genSudoku(diff,mulberry32(seed));
@@ -544,12 +584,12 @@ function renderSudoku(){
     if(flashSet.has(i)&&flashSet.get(i)>now)cls+=' flash';
     el.className=cls;
     let h='';
-    if(v)h='<span>'+v+'</span>';
-    else if(s.notes[i]){h='<div class="notes">';for(let d=1;d<=9;d++)h+='<i'+(set.hlSame&&selV===d?' class="hn"':'')+'>'+((s.notes[i]>>d&1)?d:'')+'</i>';h+='</div>'}
+    if(v)h=TOK[v].replace('<svg ','<svg class="tk" ');
+    else if(s.notes[i]){h='<div class="notes">';for(let d=1;d<=9;d++)h+='<i'+(set.hlSame&&selV===d&&(s.notes[i]>>d&1)?' class="hn"':'')+'>'+((s.notes[i]>>d&1)?TOK[d]:'')+'</i>';h+='</div>'}
     if(el.innerHTML!==h)el.innerHTML=h;
   }
   const cnt=new Array(10).fill(0);for(let i=0;i<81;i++)if(s.values[i]&&s.values[i]===s.solution[i])cnt[s.values[i]]++;
-  $$('#pad button').forEach(b=>{const d=+b.dataset.d,left=9-cnt[d];b.querySelector('small').textContent=left||'';b.classList.toggle('gone',left===0)});
+  $$('#pad button').forEach(b=>{const d=+b.dataset.d,left=9-cnt[d];b.classList.toggle('gone',left===0)});
   $('#pad').classList.toggle('notesmode',s.notesMode);
   $('#tNotes').classList.toggle('on',s.notesMode);$('#notesLbl').textContent=s.notesMode?'Notes on':'Notes off';
   $('#gLives').textContent=livesOn()?'♥'.repeat(Math.max(0,3-s.mistakes))+'♡'.repeat(Math.min(3,s.mistakes)):(s.mistakes?s.mistakes+' oops':'');
@@ -558,7 +598,7 @@ function selectCell(i){if(!G||G.done||G.paused)return;G.sel=i;SND.tap();renderSu
 function pushUndo(){G.undo.push({v:G.values.slice(),n:G.notes.slice(),sel:G.sel});if(G.undo.length>200)G.undo.shift()}
 function inputDigit(d){
   if(!G||G.done||G.paused)return;
-  if(G.sel<0){say('g','Pick a square first, then a number.','think');return}
+  if(G.sel<0){say('g','Pick a square first, then a cat.','think');return}
   const i=G.sel;if(G.puzzle[i])return;
   if(G.notesMode){if(G.values[i])return;pushUndo();G.notes[i]^=1<<d;SND.tap();save();renderSudoku();return}
   if(G.values[i]===d)return;
@@ -579,17 +619,17 @@ function inputDigit(d){
 function eraseCell(){if(!G||G.done||G.sel<0)return;const i=G.sel;if(G.puzzle[i])return;if(!G.values[i]&&!G.notes[i])return;pushUndo();G.values[i]=0;G.notes[i]=0;save();renderSudoku()}
 function undoMove(){if(!G||G.done||!G.undo.length){say('g','Nothing to undo yet.','think');return}const u=G.undo.pop();G.values=u.v;G.notes=u.n;G.sel=u.sel;save();renderSudoku()}
 function autoNotes(){if(!G||G.done)return;pushUndo();const g=G.values.map((v,k)=>v===G.solution[k]?v:0);
-  for(let i=0;i<81;i++)if(!G.values[i])G.notes[i]=candidates(g,i);save();renderSudoku();say('g','I filled in every number that could fit.','think')}
+  for(let i=0;i<81;i++)if(!G.values[i])G.notes[i]=candidates(g,i);save();renderSudoku();say('g','I filled in every cat that could fit.','think')}
 function findHint(){
   const g=G.values.map((v,k)=>v===G.solution[k]?v:0);
   if(G.sel>=0&&!G.puzzle[G.sel]&&G.values[G.sel]!==G.solution[G.sel]){const i=G.sel,m=candidates(g,i);
-    return{i,why:popc(m)===1?'Only '+G.solution[i]+' fits in this square.':'This square needs a '+G.solution[i]+'.'}}
-  for(let i=0;i<81;i++)if(!g[i]&&popc(candidates(g,i))===1)return{i,why:'Only '+G.solution[i]+' fits here. Every other number is already in its row, column or box.'};
+    return{i,why:popc(m)===1?'Only '+CN(G.solution[i])+' fits in this square.':'This square needs '+CN(G.solution[i])+'.'}}
+  for(let i=0;i<81;i++)if(!g[i]&&popc(candidates(g,i))===1)return{i,why:'Only '+CN(G.solution[i])+' fits here. Every other cat is already in its row, column or box.'};
   const names=['row','column','box'];
   for(let u=0;u<27;u++){const unit=UNITS[u];for(let d=1;d<=9;d++){if(unit.some(k=>g[k]===d))continue;
-    const spots=unit.filter(k=>!g[k]&&(candidates(g,k)>>d&1));if(spots.length===1)return{i:spots[0],why:'This is the only spot in its '+names[u%3]+' where '+d+' can go.'}}}
+    const spots=unit.filter(k=>!g[k]&&(candidates(g,k)>>d&1));if(spots.length===1)return{i:spots[0],why:'This is the only spot in its '+names[u%3]+' where '+CN(d)+' can go.'}}}
   const empty=[];for(let i=0;i<81;i++)if(!g[i])empty.push(i);if(!empty.length)return null;
-  const i=empty[Math.floor(Math.random()*empty.length)];return{i,why:'This one is tricky. The answer here is '+G.solution[i]+'.'};
+  const i=empty[Math.floor(Math.random()*empty.length)];return{i,why:'This one is tricky. '+CN(G.solution[i])+' goes here.'};
 }
 function hint(){if(!G||G.done||G.paused)return;const h=findHint();if(!h)return;pushUndo();G.hints++;G.sel=h.i;G.values[h.i]=G.solution[h.i];G.notes[h.i]=0;
   if(store.settings.autoNotes)for(const p of PEERS[h.i])G.notes[p]&=~(1<<G.solution[h.i]);
@@ -611,7 +651,7 @@ function winSudoku(){
 }
 function loseSudoku(){
   stopTimer();setMood('g','sad');
-  modal(`<div class="mascot">${catSVG('sad',store.settings.cat)}</div><h2>Out of lives</h2><p class="sub">Three wrong numbers. You can keep going for free.</p>
+  modal(`<div class="mascot">${catSVG('sad',store.settings.cat)}</div><h2>Out of lives</h2><p class="sub">Three wrong cats. You can keep going for free.</p>
    <div class="row"><button class="btn primary" id="mKeep">Keep going</button><button class="btn" id="mRestart">Restart</button><button class="btn" id="mHome">Home</button></div>`);
   $('#mKeep').onclick=()=>{closeModal();G.mistakes=0;save();renderSudoku();startTimer('game');say('g','Fresh lives. You have got this!','happy')};
   $('#mRestart').onclick=()=>{closeModal();G.values=G.puzzle.slice();G.notes.fill(0);G.mistakes=0;G.hints=0;G.time=0;G.undo=[];G.sel=-1;save();openSudoku()};
@@ -732,7 +772,7 @@ function renderStats(){
   $('#stRooms').innerHTML=tbl(['rooms-5','rooms-6','rooms-7','rooms-8','rooms-9'],['Easy 5x5','Medium 6x6','Hard 7x7','Expert 8x8','Master 9x9']);
   $('#achList').innerHTML=ACH.map(([k,t,dsc])=>'<div class="ach'+(store.ach[k]?' got':'')+'"><div class="medal">'+(store.ach[k]?'🏅':'🔒')+'</div><div>'+t+'<small>'+dsc+'</small></div></div>').join('');
 }
-const TOGGLES=[['sound','Sounds'],['vibrate','Vibration'],['timer','Show timer'],['lives','Lives (3 mistakes ends a round)'],['hlArea','Highlight row, column and box'],['hlSame','Highlight matching numbers'],['conflicts','Underline repeated numbers'],['autoNotes','Clear notes automatically'],['autoX','Cat Rooms: auto X around each cat']];
+const TOGGLES=[['sound','Sounds'],['vibrate','Vibration'],['timer','Show timer'],['lives','Lives (3 mistakes ends a round)'],['hlArea','Highlight row, column and box'],['hlSame','Highlight matching cats'],['conflicts','Glow red on repeated cats'],['autoNotes','Clear notes automatically'],['autoX','Cat Rooms: auto X around each cat']];
 function renderSettings(){
   const cp=$('#catPick');cp.innerHTML='';
   for(const k of Object.keys(COATS)){const b=document.createElement('button');b.className=store.settings.cat===k?'on':'';b.title=COATS[k].name;b.innerHTML=catSVG('idle',k);b.onclick=()=>{store.settings.cat=k;save();renderSettings()};cp.appendChild(b)}
@@ -775,6 +815,7 @@ function setIcon(){try{const c=document.createElement('canvas');c.width=c.height
     const l=document.createElement('link');l.rel='manifest';l.href='data:application/manifest+json,'+encodeURIComponent(JSON.stringify(m));document.head.appendChild(l)};
   img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(catSVG('idle','ginger').replace('<svg ','<svg width="150" height="136" '))}catch(e){}}
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+$('#helpCats').innerHTML=CATS9.slice(1).map(c=>'<div>'+TOK[CATS9.indexOf(c)]+c.name+'</div>').join('');
 show('home');
 window.Catdoku={genSudoku,solveCount,solveSingles,genRooms,roomsSolve,mulberry32,get G(){return G},get R(){return R},store:()=>store};
 </script>

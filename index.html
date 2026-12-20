@@ -1,0 +1,782 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#f7f0e6">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Catdoku">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<title>Catdoku</title>
+<meta name="claude:search" content="Catdoku is a cat-themed puzzle game with a classic 9x9 number Sudoku and a Cat Rooms logic mode where you place one cat per row, column and colored room. Players tap squares, use notes, hints, undo and daily puzzles, with stats and badges. Soft pastel boards with a friendly cartoon cat. No ads.">
+<link rel="icon" type="image/png" id="lnkIcon">
+<link rel="apple-touch-icon" id="lnkTouch" href="icon.png">
+<link rel="manifest" href="manifest.json">
+<style>
+:root{--bg:#f7f0e6;--panel:#fffaf3;--ink:#3b2f2a;--muted:#8a7b70;--accent:#e9795b;--accent2:#3f9a8e;--line:#ddd0c2;--thick:#7a6658;--sel:#ffd59c;--area:#f5e7d6;--same:#f2c592;--user:#2b7a95;--bad:#d64545;--badbg:#fbdcd8;--chip:#efe3d4;--wall:rgba(120,80,50,.07)}
+body.theme-midnight{--bg:#1e2130;--panel:#292d40;--ink:#eef0f7;--muted:#a3a8c0;--accent:#f39b7f;--accent2:#6fcfc0;--line:#43485f;--thick:#9aa0bd;--sel:#545a8c;--area:#323650;--same:#4d5384;--user:#8fd0ff;--bad:#ff8080;--badbg:#5a2f3a;--chip:#363b55;--wall:rgba(255,255,255,.05)}
+body.theme-mint{--bg:#e8f4ee;--panel:#f7fcf9;--ink:#24443a;--muted:#6f8b81;--accent:#e57f62;--accent2:#2f8f78;--line:#c7ddd3;--thick:#4f7466;--sel:#ffe0a6;--area:#dcefe6;--same:#bfe3d2;--user:#2a6fa0;--bad:#cf4444;--badbg:#f8d9d6;--chip:#d7ebe1;--wall:rgba(30,90,70,.07)}
+body.theme-lavender{--bg:#efeaf7;--panel:#fbf9fe;--ink:#352d4a;--muted:#857c9c;--accent:#d9708f;--accent2:#6b5fb5;--line:#d8d0e8;--thick:#6c6290;--sel:#ffd9b0;--area:#e8e1f4;--same:#d6c9f0;--user:#4a64b8;--bad:#d14a4a;--badbg:#f8d9dc;--chip:#e2daf0;--wall:rgba(80,60,130,.07)}
+body.theme-peach{--bg:#fde9df;--panel:#fff8f4;--ink:#4a2f28;--muted:#9a776c;--accent:#e26a55;--accent2:#c27a2c;--line:#efd3c6;--thick:#8a5a4b;--sel:#ffe08f;--area:#fbe2d6;--same:#f8c6a8;--user:#2f7f8a;--bad:#cc3d3d;--badbg:#f9d2cf;--chip:#f6dccf;--wall:rgba(150,70,40,.07)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--ink);font-family:ui-rounded,"SF Pro Rounded","Nunito","Segoe UI",system-ui,-apple-system,Roboto,sans-serif;touch-action:manipulation;overscroll-behavior:none}
+body.wall-paws{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='90' height='90'%3E%3Cg fill='%23000' opacity='.06'%3E%3Cellipse cx='22' cy='30' rx='7' ry='6'/%3E%3Ccircle cx='13' cy='20' r='3'/%3E%3Ccircle cx='19' cy='15' r='3'/%3E%3Ccircle cx='26' cy='15' r='3'/%3E%3Ccircle cx='32' cy='20' r='3'/%3E%3Cellipse cx='66' cy='72' rx='7' ry='6'/%3E%3Ccircle cx='57' cy='62' r='3'/%3E%3Ccircle cx='63' cy='57' r='3'/%3E%3Ccircle cx='70' cy='57' r='3'/%3E%3Ccircle cx='76' cy='62' r='3'/%3E%3C/g%3E%3C/svg%3E")}
+body.wall-dots{background-image:radial-gradient(var(--wall) 2px,transparent 2.5px);background-size:22px 22px}
+body.wall-stripes{background-image:repeating-linear-gradient(45deg,var(--wall) 0 10px,transparent 10px 24px)}
+body.theme-midnight.wall-paws{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='90' height='90'%3E%3Cg fill='%23fff' opacity='.05'%3E%3Cellipse cx='22' cy='30' rx='7' ry='6'/%3E%3Ccircle cx='13' cy='20' r='3'/%3E%3Ccircle cx='19' cy='15' r='3'/%3E%3Ccircle cx='26' cy='15' r='3'/%3E%3Ccircle cx='32' cy='20' r='3'/%3E%3Cellipse cx='66' cy='72' rx='7' ry='6'/%3E%3Ccircle cx='57' cy='62' r='3'/%3E%3Ccircle cx='63' cy='57' r='3'/%3E%3Ccircle cx='70' cy='57' r='3'/%3E%3Ccircle cx='76' cy='62' r='3'/%3E%3C/g%3E%3C/svg%3E")}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+.screen{display:none;min-height:100%;max-width:520px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 10px) 12px calc(env(safe-area-inset-bottom) + 14px);flex-direction:column;align-items:center}
+.screen.on{display:flex}
+h1{font-size:40px;margin:4px 0 0;letter-spacing:.5px}
+h1 b{color:var(--accent)}
+h2{font-size:22px;margin:6px 0 10px}
+.sub{color:var(--muted);margin:2px 0 10px;font-size:14px;text-align:center}
+.mascot{width:120px;height:108px}
+.mascot.small{width:58px;height:52px;flex:none}
+.card{width:100%;background:var(--panel);border-radius:18px;padding:12px 14px;margin:6px 0;box-shadow:0 2px 0 rgba(0,0,0,.06)}
+.card h3{margin:0 0 8px;font-size:16px;display:flex;align-items:center;gap:8px}
+.card h3 small{color:var(--muted);font-weight:500;font-size:12px}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.btn{background:var(--chip);border-radius:12px;padding:10px 12px;font-weight:700;font-size:15px;flex:1 1 auto;min-width:56px;text-align:center}
+.btn.primary{background:var(--accent);color:#fff}
+.btn.teal{background:var(--accent2);color:#fff}
+.btn:active{transform:scale(.97)}
+.btn .tag{display:block;font-size:11px;font-weight:600;opacity:.75}
+.navrow{display:flex;gap:8px;width:100%;margin-top:6px}
+.navrow .btn{flex:1}
+.switch{display:flex;align-items:center;justify-content:space-between;width:100%;padding:9px 2px;border-bottom:1px solid var(--line);font-size:15px}
+.switch:last-child{border-bottom:0}
+.tog{width:46px;height:28px;border-radius:14px;background:var(--line);position:relative;flex:none}
+.tog::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.2)}
+.tog.on{background:var(--accent2)}.tog.on::after{left:21px}
+.topbar{display:flex;align-items:center;justify-content:space-between;width:100%;gap:6px;margin-bottom:6px}
+.iconbtn{width:40px;height:40px;border-radius:12px;background:var(--chip);display:flex;align-items:center;justify-content:center;flex:none}
+.iconbtn svg{width:22px;height:22px}
+.info{display:flex;flex-direction:column;align-items:center;font-size:13px;color:var(--muted);line-height:1.2}
+.info b{color:var(--ink);font-size:15px}
+.hearts{letter-spacing:1px;font-size:15px;color:var(--accent)!important}
+.talk{display:flex;align-items:center;gap:8px;width:100%;min-height:56px;margin-bottom:6px}
+.bubble{background:var(--panel);border-radius:14px;padding:8px 12px;font-size:14px;position:relative;flex:1}
+.bubble::before{content:"";position:absolute;left:-7px;top:50%;margin-top:-7px;border:7px solid transparent;border-right-color:var(--panel);border-left:0}
+.board{display:grid;grid-template-columns:repeat(9,1fr);width:min(94vw,470px);aspect-ratio:1/1;border:2.5px solid var(--thick);border-radius:12px;overflow:hidden;background:var(--panel)}
+.cell{position:relative;display:flex;align-items:center;justify-content:center;border-right:1px solid var(--line);border-bottom:1px solid var(--line);font-size:min(6.4vw,29px);font-weight:700;user-select:none;-webkit-user-select:none;cursor:pointer;color:var(--ink)}
+.cell.c2,.cell.c5{border-right:2.5px solid var(--thick)}.cell.c8{border-right:0}
+.cell.r2,.cell.r5{border-bottom:2.5px solid var(--thick)}.cell.r8{border-bottom:0}
+.cell.area{background:var(--area)}.cell.same{background:var(--same)}.cell.sel{background:var(--sel)}
+.cell.user{color:var(--user)}.cell.wrong{color:var(--bad);background:var(--badbg)}.cell.wrong.sel{background:var(--sel)}
+.cell.conflict span{text-decoration:underline wavy var(--bad)}
+.cell.flash{animation:flash .6s ease}
+@keyframes flash{50%{background:#ffe9a8}}
+.notes{position:absolute;inset:1px;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);font-size:min(2.7vw,12px);font-weight:600;color:var(--muted)}
+.notes i{font-style:normal;display:flex;align-items:center;justify-content:center}
+.notes i.hn{color:var(--accent);font-weight:800}
+.tools{display:flex;justify-content:space-between;width:min(94vw,470px);margin:10px 0 6px;gap:6px}
+.tool{display:flex;flex-direction:column;align-items:center;font-size:12px;color:var(--muted);flex:1;gap:3px;position:relative}
+.tool .ic{width:46px;height:46px;border-radius:14px;background:var(--panel);display:flex;align-items:center;justify-content:center}
+.tool .ic svg{width:24px;height:24px}
+.tool.on .ic{background:var(--accent2);color:#fff}
+.tool .badge{position:absolute;top:-4px;right:calc(50% - 30px);background:var(--accent);color:#fff;font-size:10px;font-weight:800;border-radius:8px;padding:1px 5px}
+.pad{display:grid;grid-template-columns:repeat(9,1fr);gap:5px;width:min(94vw,470px)}
+.pad button{background:var(--panel);border-radius:12px;height:58px;font-size:26px;font-weight:700;color:var(--user);display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1}
+.pad button small{font-size:10px;color:var(--muted);font-weight:600;margin-top:3px}
+.pad button.gone{opacity:.25}
+.pad.notesmode button{color:var(--accent2)}
+.rboard{display:grid;width:min(94vw,470px);aspect-ratio:1/1;border:3px solid var(--thick);border-radius:12px;overflow:hidden}
+.rcell{position:relative;display:flex;align-items:center;justify-content:center;cursor:pointer;user-select:none;-webkit-user-select:none}
+.rcell svg{width:78%;height:78%}
+.rcell .x{font-size:min(5vw,24px);font-weight:800;color:rgba(60,40,30,.45)}
+.rcell.shake{animation:shake .35s}
+@keyframes shake{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+.rcell.pop svg{animation:pop .3s}
+@keyframes pop{0%{transform:scale(.4)}70%{transform:scale(1.12)}100%{transform:scale(1)}}
+.rtools{display:flex;gap:8px;width:min(94vw,470px);margin-top:12px}
+.rtools .btn{flex:1}
+.legend{font-size:13px;color:var(--muted);text-align:center;margin-top:8px}
+.modal{position:fixed;inset:0;background:rgba(20,15,10,.45);display:none;align-items:center;justify-content:center;z-index:9;padding:20px}
+.modal.on{display:flex}
+.mbox{background:var(--panel);border-radius:22px;padding:18px;width:100%;max-width:360px;text-align:center}
+.mbox h2{margin:4px 0}
+.mbox .mascot{width:110px;height:100px;margin:0 auto}
+.jump{animation:jump .7s ease 2}
+@keyframes jump{30%{transform:translateY(-14px)}60%{transform:translateY(0)}}
+.statgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0}
+.stat{background:var(--chip);border-radius:12px;padding:8px 4px;text-align:center}
+.stat b{display:block;font-size:20px}
+.stat span{font-size:11px;color:var(--muted)}
+.week{display:flex;justify-content:space-between;gap:4px}
+.day{flex:1;text-align:center;font-size:11px;color:var(--muted)}
+.day .dot{width:34px;height:34px;margin:4px auto 0;border-radius:50%;background:var(--chip);display:flex;align-items:center;justify-content:center;font-size:16px}
+.day .dot.done{background:var(--accent2);color:#fff}
+.day.today .dot{outline:2px solid var(--accent)}
+table.st{width:100%;border-collapse:collapse;font-size:13px}
+table.st td,table.st th{padding:6px 4px;text-align:center;border-bottom:1px solid var(--line)}
+table.st th{color:var(--muted);font-weight:600}
+table.st td:first-child,table.st th:first-child{text-align:left}
+.ach{display:flex;align-items:center;gap:10px;padding:7px 0;border-bottom:1px solid var(--line);font-size:14px}
+.ach:last-child{border-bottom:0}
+.ach .medal{width:34px;height:34px;border-radius:50%;background:var(--chip);display:flex;align-items:center;justify-content:center;flex:none;font-size:17px}
+.ach.got .medal{background:#f5c04a}
+.ach small{display:block;color:var(--muted)}
+.ach:not(.got){opacity:.55}
+.choices{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.chipsel{padding:6px 10px;border-radius:10px;background:var(--chip);font-size:13px;font-weight:700}
+.chipsel.on{background:var(--accent);color:#fff}
+.catpick{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
+.catpick button{width:56px;height:52px;border-radius:12px;background:var(--chip);padding:3px}
+.catpick button.on{outline:3px solid var(--accent)}
+.rules p{margin:6px 0;font-size:15px;line-height:1.4}
+.rules ul{margin:4px 0 8px 18px;padding:0;font-size:15px;line-height:1.45}
+.pausecover{position:absolute;inset:0;background:var(--panel);display:none;flex-direction:column;align-items:center;justify-content:center;z-index:3;border-radius:10px}
+.pausecover.on{display:flex}
+.wrapb{position:relative}
+.streakline{font-weight:700;color:var(--accent)}
+.foot{font-size:11px;color:var(--muted);margin-top:10px;text-align:center}
+</style>
+</head>
+<body class="theme-cream wall-paws">
+
+<!-- HOME -->
+<section class="screen on" id="home">
+  <div class="mascot" id="homeCat"></div>
+  <h1>Cat<b>doku</b></h1>
+  <div class="sub">Number puzzles with a furry friend. No ads, no waiting, works offline.</div>
+  <div class="card" id="continueCard" style="display:none">
+    <h3>Pick up where you left off</h3>
+    <div class="row" id="continueRow"></div>
+  </div>
+  <div class="card">
+    <h3>Classic Catdoku <small>9x9 number puzzle</small></h3>
+    <div class="row">
+      <button class="btn" data-new="easy">Easy</button>
+      <button class="btn" data-new="medium">Medium</button>
+      <button class="btn" data-new="hard">Hard</button>
+      <button class="btn" data-new="expert">Expert</button>
+    </div>
+    <div class="switch" style="border:0;padding-bottom:0"><span>Zen mode <small style="color:var(--muted)">(no timer, no lives)</small></span><button class="tog" id="zenTog" aria-label="Zen mode"></button></div>
+  </div>
+  <div class="card">
+    <h3>Cat Rooms <small>one cat per row, column and room</small></h3>
+    <div class="row">
+      <button class="btn" data-rnew="5">Easy<span class="tag">5x5</span></button>
+      <button class="btn" data-rnew="6">Medium<span class="tag">6x6</span></button>
+      <button class="btn" data-rnew="7">Hard<span class="tag">7x7</span></button>
+      <button class="btn" data-rnew="8">Expert<span class="tag">8x8</span></button>
+      <button class="btn" data-rnew="9">Master<span class="tag">9x9</span></button>
+    </div>
+  </div>
+  <div class="card">
+    <h3>Daily puzzles <small id="streakSmall"></small></h3>
+    <div class="row">
+      <button class="btn primary" id="dailySud">Daily Catdoku<span class="tag" id="dailySudTag"></span></button>
+      <button class="btn teal" id="dailyRooms">Daily Rooms<span class="tag" id="dailyRoomsTag"></span></button>
+    </div>
+  </div>
+  <div class="navrow">
+    <button class="btn" data-go="stats">Stats</button>
+    <button class="btn" data-go="settings">Settings</button>
+    <button class="btn" data-go="help">How to play</button>
+  </div>
+  <div class="foot">Catdoku saves your progress on this device.</div>
+</section>
+
+<!-- SUDOKU GAME -->
+<section class="screen" id="game">
+  <div class="topbar">
+    <button class="iconbtn" id="gBack" aria-label="Home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <div class="info"><span id="gLabel">Easy</span><b class="hearts" id="gLives"></b></div>
+    <div class="info"><span>Time</span><b id="gTime">0:00</b></div>
+    <button class="iconbtn" id="gPause" aria-label="Pause"><svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4" height="14" rx="1.5"/><rect x="14" y="5" width="4" height="14" rx="1.5"/></svg></button>
+  </div>
+  <div class="talk"><div class="mascot small" id="gCat"></div><div class="bubble" id="gSay">Tap a square to start.</div></div>
+  <div class="wrapb">
+    <div class="board" id="board"></div>
+    <div class="pausecover" id="pauseCover"><div class="mascot" id="pauseCat"></div><h2>Paused</h2><button class="btn primary" id="resume" style="flex:none;padding:10px 26px">Keep playing</button></div>
+  </div>
+  <div class="tools">
+    <button class="tool" id="tUndo"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14L4 9l5-5"/><path d="M4 9h11a5 5 0 010 10h-3"/></svg></span>Undo</button>
+    <button class="tool" id="tErase"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 20H9L4 15a2 2 0 010-2.8l8.5-8.5a2 2 0 012.8 0l4.2 4.2a2 2 0 010 2.8L12 18"/></svg></span>Erase</button>
+    <button class="tool" id="tNotes"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 013 3L7 19l-4 1 1-4z"/></svg></span><span id="notesLbl">Notes off</span></button>
+    <button class="tool" id="tAuto"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 9h.01M12 9h.01M16 9h.01M8 13h.01M12 13h.01M16 13h.01"/></svg></span>Auto notes</button>
+    <button class="tool" id="tHint"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 00-3.6 10.8c.6.5 1 1.2 1 2V16h5.2v-.2c0-.8.4-1.5 1-2A6 6 0 0012 3z"/></svg></span>Hint</button>
+  </div>
+  <div class="pad" id="pad"></div>
+</section>
+
+<!-- ROOMS GAME -->
+<section class="screen" id="rgame">
+  <div class="topbar">
+    <button class="iconbtn" id="rBack" aria-label="Home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <div class="info"><span id="rLabel">Cat Rooms</span><b class="hearts" id="rLives"></b></div>
+    <div class="info"><span>Cats</span><b id="rCount">0/5</b></div>
+    <div class="info"><span>Time</span><b id="rTime">0:00</b></div>
+  </div>
+  <div class="talk"><div class="mascot small" id="rCat"></div><div class="bubble" id="rSay">Tap once for X, twice for a cat.</div></div>
+  <div class="rboard" id="rboard"></div>
+  <div class="rtools">
+    <button class="btn" id="rUndo">Undo</button>
+    <button class="btn" id="rClear">Clear X</button>
+    <button class="btn" id="rRestart">Restart</button>
+    <button class="btn teal" id="rHint">Hint</button>
+  </div>
+  <div class="legend">Every row, column and colored room gets exactly one cat. Cats never touch, not even at the corners.</div>
+</section>
+
+<!-- STATS -->
+<section class="screen" id="stats">
+  <div class="topbar"><button class="iconbtn" data-go="home" aria-label="Home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><h2>Stats</h2><span style="width:40px"></span></div>
+  <div class="card"><h3>Daily streak</h3><div class="statgrid"><div class="stat"><b id="stCur">0</b><span>Current</span></div><div class="stat"><b id="stBest">0</b><span>Best</span></div><div class="stat"><b id="stDays">0</b><span>Days played</span></div></div><div class="week" id="week"></div></div>
+  <div class="card"><h3>Classic Catdoku</h3><table class="st" id="stSud"></table></div>
+  <div class="card"><h3>Cat Rooms</h3><table class="st" id="stRooms"></table></div>
+  <div class="card"><h3>Badges</h3><div id="achList"></div></div>
+</section>
+
+<!-- SETTINGS -->
+<section class="screen" id="settings">
+  <div class="topbar"><button class="iconbtn" data-go="home" aria-label="Home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><h2>Settings</h2><span style="width:40px"></span></div>
+  <div class="card"><h3>Your cat</h3><div class="catpick" id="catPick"></div></div>
+  <div class="card"><h3>Look</h3>
+    <div class="switch"><span>Theme</span><div class="choices" id="themePick"></div></div>
+    <div class="switch"><span>Wallpaper</span><div class="choices" id="wallPick"></div></div>
+  </div>
+  <div class="card"><h3>Gameplay</h3><div id="toggles"></div></div>
+  <div class="card"><h3>Data</h3><button class="btn" id="resetStats" style="width:100%">Reset stats and badges</button></div>
+</section>
+
+<!-- HELP -->
+<section class="screen" id="help">
+  <div class="topbar"><button class="iconbtn" data-go="home" aria-label="Home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><h2>How to play</h2><span style="width:40px"></span></div>
+  <div class="card rules"><h3>Classic Catdoku</h3>
+    <p>Fill the grid so every row, every column and every 3x3 box has the numbers 1 to 9 exactly once.</p>
+    <ul>
+      <li>Tap a square, then tap a number.</li>
+      <li><b>Notes</b> lets you jot small maybe-numbers in a square.</li>
+      <li><b>Auto notes</b> fills in every possible number for you.</li>
+      <li><b>Hint</b> fills one square and tells you why. Hints are free and unlimited.</li>
+      <li>A wrong number turns red and costs a life. Three wrong numbers and the round ends, but you can keep going for free.</li>
+      <li><b>Zen mode</b> turns off the timer and lives.</li>
+    </ul>
+  </div>
+  <div class="card rules"><h3>Cat Rooms</h3>
+    <p>The board is split into colored rooms. Place one cat in every row, every column and every room. Cats need personal space, so no two cats can touch, not even diagonally.</p>
+    <ul>
+      <li>Tap a square once to mark it with an X (no cat here).</li>
+      <li>Tap it again to place a cat. Tap a third time to clear it.</li>
+      <li>A cat in the wrong spot costs a heart and gets an X.</li>
+      <li>Every puzzle has exactly one answer, so you never have to guess.</li>
+    </ul>
+  </div>
+  <div class="card rules"><h3>Daily puzzles</h3><p>A new Catdoku and a new Cat Rooms puzzle every day. Finish either one to grow your streak.</p></div>
+</section>
+
+<!-- MODAL -->
+<div class="modal" id="modal"><div class="mbox" id="mbox"></div></div>
+
+<script>
+'use strict';
+/* ================= storage ================= */
+const LS='catdoku.v1';
+let store;
+try{store=JSON.parse(localStorage.getItem(LS))||{}}catch(e){store={}}
+store.settings=Object.assign({sound:true,vibrate:true,theme:'cream',wall:'paws',cat:'ginger',hlSame:true,hlArea:true,conflicts:true,autoNotes:true,lives:true,timer:true,autoX:false,zen:false},store.settings||{});
+store.stats=store.stats||{};store.daily=store.daily||{};store.ach=store.ach||{};
+function save(){try{localStorage.setItem(LS,JSON.stringify(store))}catch(e){}}
+const $=s=>document.querySelector(s);
+const $$=s=>[...document.querySelectorAll(s)];
+
+/* ================= random ================= */
+function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function hashStr(s){let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return h>>>0}
+function rndSeed(){return (Date.now()^Math.floor(Math.random()*4294967296))>>>0}
+function shuffle(a,r){for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));const t=a[i];a[i]=a[j];a[j]=t}return a}
+function dstr(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+function today(){return dstr(new Date())}
+
+/* ================= sudoku engine ================= */
+const ROW=[],COL=[],BOX=[],PEERS=[],UNITS=[];
+for(let i=0;i<81;i++){ROW[i]=Math.floor(i/9);COL[i]=i%9;BOX[i]=Math.floor(ROW[i]/3)*3+Math.floor(COL[i]/3)}
+for(let u=0;u<9;u++){UNITS.push([...Array(81).keys()].filter(i=>ROW[i]===u));UNITS.push([...Array(81).keys()].filter(i=>COL[i]===u));UNITS.push([...Array(81).keys()].filter(i=>BOX[i]===u))}
+for(let i=0;i<81;i++){const p=[];for(let j=0;j<81;j++)if(j!==i&&(ROW[j]===ROW[i]||COL[j]===COL[i]||BOX[j]===BOX[i]))p.push(j);PEERS[i]=p}
+const ALL=0x3FE;
+function popc(x){let c=0;while(x){x&=x-1;c++}return c}
+function bitDigit(m){return 31-Math.clz32(m)}
+function solveCount(grid,limit,rng){
+  const g=grid.slice(),r=new Array(9).fill(0),c=new Array(9).fill(0),b=new Array(9).fill(0);
+  for(let i=0;i<81;i++){const v=g[i];if(v){const m=1<<v;if((r[ROW[i]]|c[COL[i]]|b[BOX[i]])&m)return{count:0,solution:null};r[ROW[i]]|=m;c[COL[i]]|=m;b[BOX[i]]|=m}}
+  let count=0,sol=null;
+  function rec(){
+    let best=-1,bm=0,bc=10;
+    for(let i=0;i<81;i++)if(!g[i]){const m=ALL&~(r[ROW[i]]|c[COL[i]]|b[BOX[i]]);const k=popc(m);if(k<bc){bc=k;best=i;bm=m;if(k<2)break}}
+    if(best<0){count++;if(!sol)sol=g.slice();return count>=limit}
+    if(bc===0)return false;
+    const ds=[];for(let d=1;d<=9;d++)if(bm&(1<<d))ds.push(d);
+    if(rng)shuffle(ds,rng);
+    for(const d of ds){const m=1<<d;g[best]=d;r[ROW[best]]|=m;c[COL[best]]|=m;b[BOX[best]]|=m;
+      if(rec())return true;
+      r[ROW[best]]&=~m;c[COL[best]]&=~m;b[BOX[best]]&=~m;g[best]=0}
+    return false;
+  }
+  rec();return{count,solution:sol};
+}
+function candidates(g,i){let m=ALL;for(const p of PEERS[i])if(g[p])m&=~(1<<g[p]);return m}
+function solveSingles(grid){
+  const g=grid.slice();let progress=true;
+  while(progress){progress=false;const cand=new Array(81).fill(0);
+    for(let i=0;i<81;i++)if(!g[i]){const m=candidates(g,i);if(!m)return false;cand[i]=m;if(popc(m)===1){g[i]=bitDigit(m);progress=true}}
+    if(progress)continue;
+    for(const unit of UNITS)for(let d=1;d<=9;d++){const bit=1<<d;let pos=-1,cnt=0,placed=false;
+      for(const i of unit){if(g[i]===d){placed=true;break}if(!g[i]&&(cand[i]&bit)){cnt++;pos=i}}
+      if(!placed&&cnt===1){g[pos]=d;progress=true}}
+  }
+  return g.every(v=>v>0);
+}
+const TARGET={easy:38,medium:31,hard:27,expert:20};
+function carve(diff,rng){
+  const full=solveCount(new Array(81).fill(0),1,rng).solution;
+  const puz=full.slice();let givens=81;
+  const singlesOnly=(diff==='easy'||diff==='medium');
+  for(const i of shuffle([...Array(41).keys()],rng)){
+    if(givens<=TARGET[diff])break;
+    const j=80-i,bi=puz[i],bj=puz[j];puz[i]=0;puz[j]=0;
+    const ok=solveCount(puz,2).count===1&&(!singlesOnly||solveSingles(puz));
+    if(ok)givens-=(i===j?1:2);else{puz[i]=bi;puz[j]=bj}
+  }
+  if(diff==='expert'){
+    for(const i of shuffle([...Array(81).keys()],rng)){
+      if(givens<=TARGET[diff])break;if(!puz[i])continue;
+      const bi=puz[i];puz[i]=0;if(solveCount(puz,2).count===1)givens--;else puz[i]=bi;
+    }
+  }
+  return{puzzle:puz,solution:full,givens};
+}
+function genSudoku(diff,rng){
+  if(diff==='easy'||diff==='medium')return carve(diff,rng);
+  let best=null;
+  for(let attempt=0;attempt<(diff==='expert'?4:6);attempt++){
+    const res=carve(diff,rng);res.hardish=!solveSingles(res.puzzle);
+    if(!best||(res.hardish&&!best.hardish)||(res.hardish===best.hardish&&diff==='expert'&&res.givens<best.givens))best=res;
+    if(diff==='hard'&&res.hardish)break;
+  }
+  return best;
+}
+
+/* ================= rooms engine ================= */
+function nbr4(i,n){const r=Math.floor(i/n),c=i%n,o=[];if(r>0)o.push(i-n);if(r<n-1)o.push(i+n);if(c>0)o.push(i-1);if(c<n-1)o.push(i+1);return o}
+function roomsSolve(reg,n,limit){
+  const sols=[],cols=new Array(n);
+  function rec(r,cm,rm,prev){
+    if(r===n){sols.push(cols.slice());return sols.length>=limit}
+    for(let c=0;c<n;c++){
+      if(cm>>c&1)continue;if(prev>=0&&Math.abs(c-prev)<=1)continue;
+      const g=reg[r*n+c];if(rm>>g&1)continue;
+      cols[r]=c;if(rec(r+1,cm|1<<c,rm|1<<g,c))return true;
+    }
+    return false;
+  }
+  rec(0,0,0,-1);return sols;
+}
+function randQueens(n,rng){
+  const cols=new Array(n);
+  function rec(r,cm){if(r===n)return true;const order=shuffle([...Array(n).keys()],rng);
+    for(const c of order){if(cm>>c&1)continue;if(r>0&&Math.abs(c-cols[r-1])<=1)continue;cols[r]=c;if(rec(r+1,cm|1<<c))return true}return false}
+  return rec(0,0)?cols:null;
+}
+function regionConnectedWithout(reg,n,x){
+  const g=reg[x],cells=[];for(let i=0;i<n*n;i++)if(i!==x&&reg[i]===g)cells.push(i);
+  if(!cells.length)return false;
+  const seen=new Set([cells[0]]),st=[cells[0]];
+  while(st.length){const i=st.pop();for(const j of nbr4(i,n))if(j!==x&&reg[j]===g&&!seen.has(j)){seen.add(j);st.push(j)}}
+  return seen.size===cells.length;
+}
+function genRooms(n,rng){
+  for(let attempt=0;attempt<400;attempt++){
+    const q=randQueens(n,rng);if(!q)continue;
+    const reg=new Array(n*n).fill(-1),isQ=new Array(n*n).fill(false);
+    for(let r=0;r<n;r++){reg[r*n+q[r]]=r;isQ[r*n+q[r]]=true}
+    let left=n*n-n;
+    while(left>0){
+      const cand=[];
+      for(let i=0;i<n*n;i++)if(reg[i]<0){const nb=nbr4(i,n).filter(j=>reg[j]>=0);if(nb.length)cand.push([i,nb])}
+      const pick=cand[Math.floor(rng()*cand.length)];
+      reg[pick[0]]=reg[pick[1][Math.floor(rng()*pick[1].length)]];left--;
+    }
+    for(let fix=0;fix<80;fix++){
+      const sols=roomsSolve(reg,n,2);
+      if(sols.length===1)return{regions:reg,solution:q};
+      const alt=sols.find(s=>s.some((c,r)=>c!==q[r]));if(!alt)break;
+      const diffCells=[];for(let r=0;r<n;r++)if(alt[r]!==q[r])diffCells.push(r*n+alt[r]);
+      shuffle(diffCells,rng);let moved=false;
+      for(const x of diffCells){
+        if(isQ[x])continue;
+        const opts=shuffle(nbr4(x,n).map(j=>reg[j]).filter(g=>g!==reg[x]),rng);
+        if(!opts.length||!regionConnectedWithout(reg,n,x))continue;
+        reg[x]=opts[0];moved=true;break;
+      }
+      if(!moved)break;
+    }
+  }
+  return null;
+}
+
+/* ================= art ================= */
+const COATS={
+  ginger:{name:'Ginger',f:'#f2a65a',s:'#d97f2e',ear:'#f7c6c0'},
+  gray:{name:'Smoky',f:'#a7afb8',s:'#808a95',ear:'#f2c9c9'},
+  black:{name:'Midnight',f:'#3d3c45',s:'#2a2930',ear:'#c98b97',eye:'#f5d76e'},
+  cream:{name:'Biscuit',f:'#f2e1c2',s:'#dcc39a',ear:'#f6c3c3'},
+  calico:{name:'Patches',f:'#fbf6ee',s:'#e79a4e',p2:'#4a4048',ear:'#f6c3c3'},
+  tux:{name:'Tux',f:'#2f2e35',s:'#2f2e35',ear:'#c98b97',bib:'#fbf8f2',eye:'#a8e07a'}
+};
+function catSVG(mood,coat){
+  const C=COATS[coat]||COATS.ginger,eye=C.eye||'#3a2c24';
+  let marks='';
+  if(coat==='ginger')marks=`<path d="M44 26q6 6 12 0M40 32q10 6 20 0" stroke="${C.s}" stroke-width="3" fill="none" stroke-linecap="round"/>`;
+  if(coat==='gray')marks=`<path d="M46 24v8M54 24v8" stroke="${C.s}" stroke-width="3" stroke-linecap="round"/>`;
+  if(coat==='calico')marks=`<path d="M22 44q4-18 20-18q-2 14-20 18z" fill="${C.s}"/><path d="M78 40q-6-14-18-14q4 12 18 14z" fill="${C.p2}"/>`;
+  if(coat==='tux')marks=`<path d="M50 50q-14 4-16 22q16 12 32 0q-2-18-16-22z" fill="${C.bib}"/>`;
+  if(coat==='cream')marks=`<path d="M47 23q3 5 6 0" stroke="${C.s}" stroke-width="3" fill="none" stroke-linecap="round"/>`;
+  let eyes,mouth='M44 62q6 6 6 0q0 6 6 0',extra='';
+  const ink=(coat==='black'||coat==='tux')?'#f0e6e6':'#3a2c24';
+  if(mood==='happy'){eyes=`<path d="M30 48q6-8 12 0M58 48q6-8 12 0" stroke="${ink}" stroke-width="3.5" fill="none" stroke-linecap="round"/>`;mouth='M43 60q7 10 14 0';extra=`<circle cx="28" cy="60" r="5" fill="#f59a9a" opacity=".55"/><circle cx="72" cy="60" r="5" fill="#f59a9a" opacity=".55"/>`}
+  else if(mood==='sad'){eyes=`<path d="M30 50q6-5 12 0M58 50q6-5 12 0" stroke="${ink}" stroke-width="3.5" fill="none" stroke-linecap="round" transform="rotate(180 50 50) translate(0 3)"/>`;mouth='M44 66q6-6 12 0';extra=`<path d="M33 56q-3 6 0 8q3-2 0-8z" fill="#7cc6f0"/>`}
+  else if(mood==='sleep'){eyes=`<path d="M30 49h12M58 49h12" stroke="${ink}" stroke-width="3.5" stroke-linecap="round"/>`;extra=`<text x="78" y="22" font-size="14" font-weight="800" fill="#8a9bd6">z</text><text x="86" y="12" font-size="10" font-weight="800" fill="#8a9bd6">z</text>`}
+  else if(mood==='think'){eyes=`<circle cx="36" cy="48" r="5" fill="${eye}"/><circle cx="64" cy="48" r="5" fill="${eye}"/><circle cx="38" cy="45.5" r="1.8" fill="#fff"/><circle cx="66" cy="45.5" r="1.8" fill="#fff"/>`;mouth='M45 64h10'}
+  else{eyes=`<ellipse cx="36" cy="48" rx="5.5" ry="6.5" fill="${eye}"/><ellipse cx="64" cy="48" rx="5.5" ry="6.5" fill="${eye}"/><circle cx="38" cy="45" r="2" fill="#fff"/><circle cx="66" cy="45" r="2" fill="#fff"/>`}
+  if(coat==='black'&&mood!=='happy'&&mood!=='sad'&&mood!=='sleep')eyes+=`<ellipse cx="36" cy="48" rx="1.6" ry="5" fill="#222"/><ellipse cx="64" cy="48" rx="1.6" ry="5" fill="#222"/>`;
+  return `<svg viewBox="0 0 100 90" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+<path d="M16 44L20 6L44 24Z" fill="${C.f}"/><path d="M84 44L80 6L56 24Z" fill="${C.f}"/>
+<path d="M22 32L24 14L36 25Z" fill="${C.ear}"/><path d="M78 32L76 14L64 25Z" fill="${C.ear}"/>
+<ellipse cx="50" cy="52" rx="37" ry="32" fill="${C.f}"/>${marks}${extra}${eyes}
+<path d="M46 56h8l-4 4z" fill="#f08a96"/>
+<path d="${mouth}" stroke="${ink}" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M8 54l20 3M8 64l20-2M92 54l-20 3M92 64l-20-2" stroke="${ink}" stroke-width="1.6" stroke-linecap="round" opacity=".55"/>
+</svg>`;
+}
+
+/* ================= sound & buzz ================= */
+let actx=null;
+function tone(freq,dur,type,delay,vol){
+  if(!store.settings.sound)return;
+  try{if(!actx)actx=new (window.AudioContext||window.webkitAudioContext)();
+    const t=actx.currentTime+(delay||0),o=actx.createOscillator(),g=actx.createGain();
+    o.type=type||'sine';o.frequency.setValueAtTime(freq,t);g.gain.setValueAtTime(vol||.12,t);g.gain.exponentialRampToValueAtTime(.0001,t+dur);
+    o.connect(g);g.connect(actx.destination);o.start(t);o.stop(t+dur+.02)}catch(e){}
+}
+const SND={tap:()=>tone(520,.05,'triangle',0,.05),ok:()=>{tone(660,.09,'sine');tone(880,.12,'sine',.07)},bad:()=>tone(170,.22,'square',0,.06),
+  win:()=>{[523,659,784,1047].forEach((f,k)=>tone(f,.18,'triangle',k*.1,.1))},unit:()=>tone(990,.12,'sine',0,.08)};
+function buzz(ms){if(store.settings.vibrate&&navigator.vibrate)try{navigator.vibrate(ms)}catch(e){}}
+
+/* ================= screens ================= */
+function show(id){$$('.screen').forEach(s=>s.classList.toggle('on',s.id===id));window.scrollTo(0,0);
+  if(id==='home')renderHome();if(id==='stats')renderStats();if(id==='settings')renderSettings();
+  if(id!=='game'&&id!=='rgame')stopTimer()}
+function applyLook(){document.body.className='theme-'+store.settings.theme+' wall-'+store.settings.wall;
+  const tc=getComputedStyle(document.body).getPropertyValue('--bg').trim();const m=document.querySelector('meta[name=theme-color]');if(m&&tc)m.setAttribute('content',tc)}
+const fmt=s=>{s=Math.floor(s);const h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;return(h?h+':'+String(m).padStart(2,'0'):m)+':'+String(x).padStart(2,'0')};
+const pickOne=a=>a[Math.floor(Math.random()*a.length)];
+const LINES={good:['Purrfect!','Nice one!','Paws up!','You are on a roll!','Meow, that fits!','Whisker-perfect!'],
+  bad:['Hmm, not that one.','My whiskers say no.','Oops! Try another.','Close, but no catnip.'],
+  unit:['A whole line done!','That box is finished!','Look at you go!'],start:['Tap a square to start.','Let us solve this one together.','Ready when you are.']};
+const DNAME={easy:'Easy',medium:'Medium',hard:'Hard',expert:'Expert'};
+const RNAME={5:'Easy',6:'Medium',7:'Hard',8:'Expert',9:'Master'};
+
+/* ================= timer ================= */
+let timerId=null,timerFor=null;
+function startTimer(kind){stopTimer();timerFor=kind;timerId=setInterval(()=>{
+  const S=kind==='game'?G:R;if(!S||S.done||S.paused||document.hidden)return;S.time++;
+  if(kind==='game'){$('#gTime').textContent=(S.zen||!store.settings.timer)?'--':fmt(S.time)}else $('#rTime').textContent=store.settings.timer?fmt(S.time):'--';
+  if(S.time%5===0)save()},1000)}
+function stopTimer(){if(timerId)clearInterval(timerId);timerId=null}
+
+/* ================= stats ================= */
+function statFor(key){return store.stats[key]=store.stats[key]||{played:0,won:0,best:0,total:0,clean:0}}
+function markDaily(kind){const d=today();store.daily[d]=store.daily[d]||{};store.daily[d][kind]=true}
+function dailyDone(d,kind){return !!(store.daily[d]&&(kind?store.daily[d][kind]:Object.keys(store.daily[d]).length))}
+function streaks(){
+  const days=Object.keys(store.daily).filter(d=>dailyDone(d)).sort();
+  let best=0,run=0,prev=null;
+  for(const d of days){const t=new Date(d+'T12:00:00');if(prev&&Math.round((t-prev)/864e5)===1)run++;else run=1;if(run>best)best=run;prev=t}
+  let cur=0;const dt=new Date();if(!dailyDone(dstr(dt)))dt.setDate(dt.getDate()-1);
+  while(dailyDone(dstr(dt))){cur++;dt.setDate(dt.getDate()-1)}
+  return{cur,best,days:days.length};
+}
+const ACH=[
+  ['first','First Purr','Win your first game'],['ten','Nine Lives Plus One','Win 10 games'],
+  ['hard','Tough Cookie','Win a Hard Catdoku'],['expert','Top Cat','Win an Expert Catdoku'],
+  ['clean','Clean Paws','Win a Catdoku with no mistakes'],['nohint','No Peeking','Win Hard or Expert with no hints'],
+  ['fast','Zoomies','Win an Easy Catdoku in under 5 minutes'],['rooms','Room Service','Solve your first Cat Rooms'],
+  ['master','Master of Rooms','Solve a 9x9 Cat Rooms'],['daily','Early Bird','Finish a daily puzzle'],
+  ['streak3','Three-Day Nap','Reach a 3 day streak'],['streak7','Week of Whiskers','Reach a 7 day streak']];
+function award(list){const fresh=[];for(const k of list)if(!store.ach[k]){store.ach[k]=today();fresh.push(k)}return fresh}
+function totalWins(){return Object.values(store.stats).reduce((a,s)=>a+s.won,0)}
+
+/* ================= SUDOKU GAME ================= */
+let G=null;const cellEls=[];const flashSet=new Map();
+function buildBoard(){const b=$('#board');for(let i=0;i<81;i++){const d=document.createElement('div');d.className='cell';d.addEventListener('click',()=>selectCell(i));b.appendChild(d);cellEls.push(d)}
+  const pad=$('#pad');for(let d=1;d<=9;d++){const bt=document.createElement('button');bt.dataset.d=d;bt.innerHTML=d+'<small></small>';bt.addEventListener('click',()=>inputDigit(d));pad.appendChild(bt)}}
+function newSudoku(diff,daily){
+  const seed=daily?hashStr('catdoku-sudoku-'+daily):rndSeed();
+  const p=genSudoku(diff,mulberry32(seed));
+  G={diff,daily:daily||null,puzzle:p.puzzle,solution:p.solution,values:p.puzzle.slice(),notes:new Array(81).fill(0),
+    mistakes:0,hints:0,time:0,done:false,undo:[],notesMode:false,sel:-1,zen:daily?false:!!store.settings.zen,paused:false};
+  statFor('sudoku-'+diff).played++;
+  store.game=G;save();openSudoku();say('g',pickOne(LINES.start),'idle');
+}
+function openSudoku(){G=store.game;G.paused=false;G.undo=G.undo||[];show('game');$('#pauseCover').classList.remove('on');
+  $('#gLabel').textContent=(G.daily?'Daily ':'')+DNAME[G.diff]+(G.zen?' · Zen':'');renderSudoku();startTimer('game');
+  $('#gTime').textContent=(G.zen||!store.settings.timer)?'--':fmt(G.time);setMood('g','idle')}
+function setMood(p,m){$('#'+p+'Cat').innerHTML=catSVG(m,store.settings.cat)}
+function say(p,t,m){$('#'+p+'Say').textContent=t;if(m)setMood(p,m)}
+function livesOn(){return store.settings.lives&&!G.zen}
+function renderSudoku(){
+  const s=G,set=store.settings,selV=s.sel>=0?s.values[s.sel]:0;
+  const conf=new Set();
+  if(set.conflicts)for(let i=0;i<81;i++){const v=s.values[i];if(v)for(const p of PEERS[i])if(s.values[p]===v){conf.add(i);break}}
+  const now=Date.now();
+  for(let i=0;i<81;i++){
+    const el=cellEls[i],v=s.values[i];let cls='cell r'+ROW[i]+' c'+COL[i];
+    if(s.sel>=0){if(i===s.sel)cls+=' sel';else if(set.hlArea&&(ROW[i]===ROW[s.sel]||COL[i]===COL[s.sel]||BOX[i]===BOX[s.sel]))cls+=' area';
+      if(set.hlSame&&selV&&v===selV&&i!==s.sel)cls+=' same'}
+    if(s.puzzle[i])cls+=' given';else if(v)cls+=(v!==s.solution[i]?' wrong':' user');
+    if(conf.has(i))cls+=' conflict';
+    if(flashSet.has(i)&&flashSet.get(i)>now)cls+=' flash';
+    el.className=cls;
+    let h='';
+    if(v)h='<span>'+v+'</span>';
+    else if(s.notes[i]){h='<div class="notes">';for(let d=1;d<=9;d++)h+='<i'+(set.hlSame&&selV===d?' class="hn"':'')+'>'+((s.notes[i]>>d&1)?d:'')+'</i>';h+='</div>'}
+    if(el.innerHTML!==h)el.innerHTML=h;
+  }
+  const cnt=new Array(10).fill(0);for(let i=0;i<81;i++)if(s.values[i]&&s.values[i]===s.solution[i])cnt[s.values[i]]++;
+  $$('#pad button').forEach(b=>{const d=+b.dataset.d,left=9-cnt[d];b.querySelector('small').textContent=left||'';b.classList.toggle('gone',left===0)});
+  $('#pad').classList.toggle('notesmode',s.notesMode);
+  $('#tNotes').classList.toggle('on',s.notesMode);$('#notesLbl').textContent=s.notesMode?'Notes on':'Notes off';
+  $('#gLives').textContent=livesOn()?'♥'.repeat(Math.max(0,3-s.mistakes))+'♡'.repeat(Math.min(3,s.mistakes)):(s.mistakes?s.mistakes+' oops':'');
+}
+function selectCell(i){if(!G||G.done||G.paused)return;G.sel=i;SND.tap();renderSudoku()}
+function pushUndo(){G.undo.push({v:G.values.slice(),n:G.notes.slice(),sel:G.sel});if(G.undo.length>200)G.undo.shift()}
+function inputDigit(d){
+  if(!G||G.done||G.paused)return;
+  if(G.sel<0){say('g','Pick a square first, then a number.','think');return}
+  const i=G.sel;if(G.puzzle[i])return;
+  if(G.notesMode){if(G.values[i])return;pushUndo();G.notes[i]^=1<<d;SND.tap();save();renderSudoku();return}
+  if(G.values[i]===d)return;
+  pushUndo();G.values[i]=d;G.notes[i]=0;
+  if(d!==G.solution[i]){
+    G.mistakes++;SND.bad();buzz(120);say('g',pickOne(LINES.bad),'sad');
+    if(livesOn()&&G.mistakes>=3){save();renderSudoku();loseSudoku();return}
+  }else{
+    if(store.settings.autoNotes)for(const p of PEERS[i])G.notes[p]&=~(1<<d);
+    let unitDone=false;const t=Date.now()+650;
+    for(const u of UNITS)if(u.includes(i)&&u.every(k=>G.values[k]===G.solution[k])){unitDone=true;u.forEach(k=>flashSet.set(k,t))}
+    if(G.values.every((v,k)=>v===G.solution[k])){save();renderSudoku();winSudoku();return}
+    if(unitDone){SND.unit();say('g',pickOne(LINES.unit),'happy');setTimeout(()=>{if(G&&!G.done)renderSudoku()},700)}
+    else{SND.ok();say('g',pickOne(LINES.good),'happy')}
+  }
+  save();renderSudoku();
+}
+function eraseCell(){if(!G||G.done||G.sel<0)return;const i=G.sel;if(G.puzzle[i])return;if(!G.values[i]&&!G.notes[i])return;pushUndo();G.values[i]=0;G.notes[i]=0;save();renderSudoku()}
+function undoMove(){if(!G||G.done||!G.undo.length){say('g','Nothing to undo yet.','think');return}const u=G.undo.pop();G.values=u.v;G.notes=u.n;G.sel=u.sel;save();renderSudoku()}
+function autoNotes(){if(!G||G.done)return;pushUndo();const g=G.values.map((v,k)=>v===G.solution[k]?v:0);
+  for(let i=0;i<81;i++)if(!G.values[i])G.notes[i]=candidates(g,i);save();renderSudoku();say('g','I filled in every number that could fit.','think')}
+function findHint(){
+  const g=G.values.map((v,k)=>v===G.solution[k]?v:0);
+  if(G.sel>=0&&!G.puzzle[G.sel]&&G.values[G.sel]!==G.solution[G.sel]){const i=G.sel,m=candidates(g,i);
+    return{i,why:popc(m)===1?'Only '+G.solution[i]+' fits in this square.':'This square needs a '+G.solution[i]+'.'}}
+  for(let i=0;i<81;i++)if(!g[i]&&popc(candidates(g,i))===1)return{i,why:'Only '+G.solution[i]+' fits here. Every other number is already in its row, column or box.'};
+  const names=['row','column','box'];
+  for(let u=0;u<27;u++){const unit=UNITS[u];for(let d=1;d<=9;d++){if(unit.some(k=>g[k]===d))continue;
+    const spots=unit.filter(k=>!g[k]&&(candidates(g,k)>>d&1));if(spots.length===1)return{i:spots[0],why:'This is the only spot in its '+names[u%3]+' where '+d+' can go.'}}}
+  const empty=[];for(let i=0;i<81;i++)if(!g[i])empty.push(i);if(!empty.length)return null;
+  const i=empty[Math.floor(Math.random()*empty.length)];return{i,why:'This one is tricky. The answer here is '+G.solution[i]+'.'};
+}
+function hint(){if(!G||G.done||G.paused)return;const h=findHint();if(!h)return;pushUndo();G.hints++;G.sel=h.i;G.values[h.i]=G.solution[h.i];G.notes[h.i]=0;
+  if(store.settings.autoNotes)for(const p of PEERS[h.i])G.notes[p]&=~(1<<G.solution[h.i]);
+  say('g',h.why,'think');SND.ok();
+  if(G.values.every((v,k)=>v===G.solution[k])){save();renderSudoku();winSudoku();return}save();renderSudoku()}
+function winSudoku(){
+  G.done=true;stopTimer();SND.win();buzz([40,40,40]);
+  const st=statFor('sudoku-'+G.diff);st.won++;st.total+=G.time;if(!G.zen&&(!st.best||G.time<st.best))st.best=G.time;if(!G.mistakes)st.clean++;
+  if(G.daily)markDaily('sudoku');
+  const a=['first'];if(totalWins()>=10)a.push('ten');if(G.diff==='hard')a.push('hard');if(G.diff==='expert')a.push('expert');if(!G.mistakes)a.push('clean');
+  if((G.diff==='hard'||G.diff==='expert')&&!G.hints)a.push('nohint');if(G.diff==='easy'&&!G.zen&&G.time<300)a.push('fast');if(G.daily)a.push('daily');
+  const sk=streaks();if(sk.cur>=3)a.push('streak3');if(sk.cur>=7)a.push('streak7');
+  const fresh=award(a);store.game=null;save();say('g','You did it!','happy');
+  modal(`<div class="mascot jump">${catSVG('happy',store.settings.cat)}</div><h2>Puzzle solved!</h2>
+   <div class="statgrid"><div class="stat"><b>${G.zen?'Zen':fmt(G.time)}</b><span>Time</span></div><div class="stat"><b>${G.mistakes}</b><span>Mistakes</span></div><div class="stat"><b>${G.hints}</b><span>Hints</span></div></div>
+   ${fresh.length?'<p>New badge: <b>'+fresh.map(k=>ACH.find(x=>x[0]===k)[1]).join(', ')+'</b></p>':''}
+   <div class="row"><button class="btn primary" id="mNext">${G.daily?'Play Easy':'New '+DNAME[G.diff]}</button><button class="btn" id="mHome">Home</button></div>`);
+  $('#mNext').onclick=()=>{closeModal();newSudoku(G.daily?'easy':G.diff)};$('#mHome').onclick=()=>{closeModal();show('home')};
+}
+function loseSudoku(){
+  stopTimer();setMood('g','sad');
+  modal(`<div class="mascot">${catSVG('sad',store.settings.cat)}</div><h2>Out of lives</h2><p class="sub">Three wrong numbers. You can keep going for free.</p>
+   <div class="row"><button class="btn primary" id="mKeep">Keep going</button><button class="btn" id="mRestart">Restart</button><button class="btn" id="mHome">Home</button></div>`);
+  $('#mKeep').onclick=()=>{closeModal();G.mistakes=0;save();renderSudoku();startTimer('game');say('g','Fresh lives. You have got this!','happy')};
+  $('#mRestart').onclick=()=>{closeModal();G.values=G.puzzle.slice();G.notes.fill(0);G.mistakes=0;G.hints=0;G.time=0;G.undo=[];G.sel=-1;save();openSudoku()};
+  $('#mHome').onclick=()=>{closeModal();show('home')};
+}
+function pauseGame(p){if(!G||G.done)return;G.paused=p;$('#pauseCover').classList.toggle('on',p);$('#pauseCat').innerHTML=catSVG('sleep',store.settings.cat);save()}
+
+/* ================= ROOMS GAME ================= */
+let R=null;
+const ROOMCOL=['#f6b0a8','#ffd49a','#fbeb8f','#bfe6a2','#a6d9ee','#c6b7f3','#f4b6dc','#dcc6a4','#a9e0cf'];
+function newRooms(n,daily){
+  let seed=daily?hashStr('catdoku-rooms-'+daily):rndSeed(),p=null;
+  for(let k=0;k<5&&!p;k++)p=genRooms(n,mulberry32(seed+k));
+  const colors=shuffle(ROOMCOL.slice(),mulberry32(seed^0x9e37));
+  R={n,daily:daily||null,regions:p.regions,solution:p.solution,colors:colors.slice(0,n),cells:new Array(n*n).fill(0),hearts:3,mistakes:0,hints:0,time:0,done:false,undo:[],paused:false};
+  statFor('rooms-'+n).played++;store.rgame=R;save();openRooms();
+}
+function openRooms(){R=store.rgame;R.undo=R.undo||[];R.paused=false;show('rgame');buildRooms();renderRooms();startTimer('rgame');
+  $('#rLabel').textContent=(R.daily?'Daily ':'')+'Rooms · '+RNAME[R.n];$('#rTime').textContent=store.settings.timer?fmt(R.time):'--';
+  say('r','Tap once for X, twice for a cat.','idle')}
+let rEls=[];
+function buildRooms(){
+  const b=$('#rboard'),n=R.n;b.innerHTML='';b.style.gridTemplateColumns='repeat('+n+',1fr)';b.style.gridTemplateRows='repeat('+n+',1fr)';rEls=[];
+  for(let i=0;i<n*n;i++){
+    const r=Math.floor(i/n),c=i%n,g=R.regions[i],d=document.createElement('div');d.className='rcell';
+    d.style.background=R.colors[g];
+    const thick='2.5px solid rgba(60,40,30,.7)',thin='1px solid rgba(60,40,30,.15)';
+    d.style.borderRight=c<n-1?(R.regions[i+1]!==g?thick:thin):'0';
+    d.style.borderBottom=r<n-1?(R.regions[i+n]!==g?thick:thin):'0';
+    d.addEventListener('click',()=>tapRoom(i));b.appendChild(d);rEls.push(d);
+  }
+}
+function rLivesOn(){return store.settings.lives}
+function renderRooms(){
+  const n=R.n;let cats=0;
+  for(let i=0;i<n*n;i++){const v=R.cells[i],el=rEls[i];let h='';
+    if(v===2){cats++;h=catSVG('happy',store.settings.cat)}else if(v===1)h='<span class="x">✕</span>';
+    if(el.dataset.v!==String(v)){el.innerHTML=h;el.dataset.v=v}}
+  $('#rCount').textContent=cats+'/'+n;
+  $('#rLives').textContent=rLivesOn()?'♥'.repeat(Math.max(0,R.hearts))+'♡'.repeat(3-Math.max(0,R.hearts)):'';
+}
+function rPush(){R.undo.push(R.cells.slice());if(R.undo.length>200)R.undo.shift()}
+function blockedBy(i){const n=R.n,r=Math.floor(i/n),c=i%n,out=[];
+  for(let j=0;j<n*n;j++){if(j===i)continue;const rr=Math.floor(j/n),cc=j%n;
+    if(rr===r||cc===c||R.regions[j]===R.regions[i]||(Math.abs(rr-r)<=1&&Math.abs(cc-c)<=1))out.push(j)}return out}
+function placeCat(i,fromHint){
+  R.cells[i]=2;const el=rEls[i];el.dataset.v='';renderRooms();el.classList.remove('pop');void el.offsetWidth;el.classList.add('pop');
+  if(store.settings.autoX)for(const j of blockedBy(i))if(R.cells[j]===0)R.cells[j]=1;
+  const cats=R.cells.filter(v=>v===2).length;
+  if(cats===R.n){save();renderRooms();winRooms();return}
+  if(!fromHint){SND.ok();say('r',pickOne(LINES.good),'happy')}
+  save();renderRooms();
+}
+function tapRoom(i){
+  if(!R||R.done)return;const v=R.cells[i];
+  if(v===2){say('r','That cat is happy right where it is.','happy');return}
+  rPush();
+  if(v===0){R.cells[i]=1;SND.tap();save();renderRooms();return}
+  const n=R.n,r=Math.floor(i/n);
+  if(R.solution[r]===i%n){placeCat(i);return}
+  R.cells[i]=1;R.mistakes++;SND.bad();buzz(120);
+  const el=rEls[i];el.classList.remove('shake');void el.offsetWidth;el.classList.add('shake');
+  if(rLivesOn()){R.hearts--;if(R.hearts<=0){save();renderRooms();loseRooms();return}}
+  say('r',pickOne(['That cat does not fit there.','Not this spot. I marked it with an X.','Hmm, a cat cannot sit there.']),'sad');save();renderRooms();
+}
+function rUndo(){if(!R||R.done||!R.undo.length){say('r','Nothing to undo yet.','think');return}
+  const prev=R.undo.pop();for(let i=0;i<prev.length;i++)if(R.cells[i]===2)prev[i]=2;R.cells=prev;save();renderRooms()}
+function rClear(){if(!R||R.done)return;rPush();R.cells=R.cells.map(v=>v===2?2:0);save();renderRooms()}
+function rRestart(){if(!R)return;R.cells.fill(0);R.hearts=3;R.mistakes=0;R.hints=0;R.time=0;R.undo=[];R.done=false;save();renderRooms();startTimer('rgame');say('r','Fresh board. Start with the smallest room.','idle')}
+function rHint(){if(!R||R.done)return;const n=R.n;let best=-1,bs=99;
+  for(let r=0;r<n;r++){const i=r*n+R.solution[r];if(R.cells[i]===2)continue;const sz=R.regions.filter(g=>g===R.regions[i]).length;if(sz<bs){bs=sz;best=i}}
+  if(best<0)return;rPush();R.hints++;say('r','Here is a spot that must be a cat. Small rooms are a great place to start.','think');SND.ok();placeCat(best,true)}
+function winRooms(){
+  R.done=true;stopTimer();SND.win();buzz([40,40,40]);
+  const st=statFor('rooms-'+R.n);st.won++;st.total+=R.time;if(!st.best||R.time<st.best)st.best=Math.max(1,R.time);if(!R.mistakes)st.clean++;
+  if(R.daily)markDaily('rooms');
+  const a=['first','rooms'];if(totalWins()>=10)a.push('ten');if(R.n===9)a.push('master');if(R.daily)a.push('daily');
+  const sk=streaks();if(sk.cur>=3)a.push('streak3');if(sk.cur>=7)a.push('streak7');
+  const fresh=award(a);store.rgame=null;save();say('r','Every cat found a cozy room!','happy');
+  const nextN=R.daily?7:R.n;
+  modal(`<div class="mascot jump">${catSVG('happy',store.settings.cat)}</div><h2>All cats placed!</h2>
+   <div class="statgrid"><div class="stat"><b>${fmt(R.time)}</b><span>Time</span></div><div class="stat"><b>${R.mistakes}</b><span>Mistakes</span></div><div class="stat"><b>${R.hints}</b><span>Hints</span></div></div>
+   ${fresh.length?'<p>New badge: <b>'+fresh.map(k=>ACH.find(x=>x[0]===k)[1]).join(', ')+'</b></p>':''}
+   <div class="row"><button class="btn teal" id="mNext">New ${RNAME[nextN]} Rooms</button><button class="btn" id="mHome">Home</button></div>`);
+  $('#mNext').onclick=()=>{closeModal();newRooms(nextN)};$('#mHome').onclick=()=>{closeModal();show('home')};
+}
+function loseRooms(){
+  stopTimer();setMood('r','sad');
+  modal(`<div class="mascot">${catSVG('sad',store.settings.cat)}</div><h2>Out of hearts</h2><p class="sub">You can keep going for free.</p>
+   <div class="row"><button class="btn teal" id="mKeep">Keep going</button><button class="btn" id="mRestart">Restart</button><button class="btn" id="mHome">Home</button></div>`);
+  $('#mKeep').onclick=()=>{closeModal();R.hearts=3;save();renderRooms();startTimer('rgame');say('r','Hearts refilled. Take your time.','happy')};
+  $('#mRestart').onclick=()=>{closeModal();rRestart()};$('#mHome').onclick=()=>{closeModal();show('home')};
+}
+
+/* ================= modal ================= */
+function modal(html){$('#mbox').innerHTML=html;$('#modal').classList.add('on')}
+function closeModal(){$('#modal').classList.remove('on')}
+
+/* ================= home / stats / settings ================= */
+function renderHome(){
+  $('#homeCat').innerHTML=catSVG('idle',store.settings.cat);
+  const row=$('#continueRow');row.innerHTML='';let any=false;
+  if(store.game&&!store.game.done){any=true;const b=document.createElement('button');b.className='btn primary';b.innerHTML='Continue '+(store.game.daily?'Daily ':'')+DNAME[store.game.diff]+'<span class="tag">'+(store.game.zen?'Zen':fmt(store.game.time))+'</span>';b.onclick=openSudoku;row.appendChild(b)}
+  if(store.rgame&&!store.rgame.done){any=true;const b=document.createElement('button');b.className='btn teal';b.innerHTML='Continue Rooms '+RNAME[store.rgame.n]+'<span class="tag">'+fmt(store.rgame.time)+'</span>';b.onclick=openRooms;row.appendChild(b)}
+  $('#continueCard').style.display=any?'':'none';
+  $('#zenTog').classList.toggle('on',!!store.settings.zen);
+  const d=today();$('#dailySudTag').textContent=dailyDone(d,'sudoku')?'Done today ✓':'Medium';$('#dailyRoomsTag').textContent=dailyDone(d,'rooms')?'Done today ✓':'7x7';
+  const sk=streaks();$('#streakSmall').innerHTML=sk.cur?'<span class="streakline">'+sk.cur+' day streak</span>':'start a streak today';
+}
+function renderStats(){
+  const sk=streaks();$('#stCur').textContent=sk.cur;$('#stBest').textContent=sk.best;$('#stDays').textContent=sk.days;
+  const wk=$('#week');wk.innerHTML='';const L=['Su','Mo','Tu','We','Th','Fr','Sa'];
+  for(let k=6;k>=0;k--){const dt=new Date();dt.setDate(dt.getDate()-k);const ds=dstr(dt),done=dailyDone(ds);
+    wk.insertAdjacentHTML('beforeend','<div class="day'+(k===0?' today':'')+'">'+L[dt.getDay()]+'<div class="dot'+(done?' done':'')+'">'+(done?'🐾':dt.getDate())+'</div></div>')}
+  const tbl=(keys,names)=>'<tr><th></th><th>Played</th><th>Won</th><th>Best</th><th>Avg</th></tr>'+keys.map((k,x)=>{const s=store.stats[k]||{played:0,won:0,best:0,total:0};
+    return '<tr><td>'+names[x]+'</td><td>'+s.played+'</td><td>'+s.won+'</td><td>'+(s.best?fmt(s.best):'-')+'</td><td>'+(s.won?fmt(s.total/s.won):'-')+'</td></tr>'}).join('');
+  $('#stSud').innerHTML=tbl(['sudoku-easy','sudoku-medium','sudoku-hard','sudoku-expert'],['Easy','Medium','Hard','Expert']);
+  $('#stRooms').innerHTML=tbl(['rooms-5','rooms-6','rooms-7','rooms-8','rooms-9'],['Easy 5x5','Medium 6x6','Hard 7x7','Expert 8x8','Master 9x9']);
+  $('#achList').innerHTML=ACH.map(([k,t,dsc])=>'<div class="ach'+(store.ach[k]?' got':'')+'"><div class="medal">'+(store.ach[k]?'🏅':'🔒')+'</div><div>'+t+'<small>'+dsc+'</small></div></div>').join('');
+}
+const TOGGLES=[['sound','Sounds'],['vibrate','Vibration'],['timer','Show timer'],['lives','Lives (3 mistakes ends a round)'],['hlArea','Highlight row, column and box'],['hlSame','Highlight matching numbers'],['conflicts','Underline repeated numbers'],['autoNotes','Clear notes automatically'],['autoX','Cat Rooms: auto X around each cat']];
+function renderSettings(){
+  const cp=$('#catPick');cp.innerHTML='';
+  for(const k of Object.keys(COATS)){const b=document.createElement('button');b.className=store.settings.cat===k?'on':'';b.title=COATS[k].name;b.innerHTML=catSVG('idle',k);b.onclick=()=>{store.settings.cat=k;save();renderSettings()};cp.appendChild(b)}
+  const chips=(el,key,opts)=>{el.innerHTML='';for(const [v,l] of opts){const b=document.createElement('button');b.className='chipsel'+(store.settings[key]===v?' on':'');b.textContent=l;b.onclick=()=>{store.settings[key]=v;save();applyLook();renderSettings()};el.appendChild(b)}};
+  chips($('#themePick'),'theme',[['cream','Cream'],['mint','Mint'],['lavender','Lavender'],['peach','Peach'],['midnight','Dark']]);
+  chips($('#wallPick'),'wall',[['paws','Paws'],['dots','Dots'],['stripes','Stripes'],['none','Plain']]);
+  const t=$('#toggles');t.innerHTML='';
+  for(const [k,l] of TOGGLES){const d=document.createElement('div');d.className='switch';d.innerHTML='<span>'+l+'</span>';const b=document.createElement('button');b.className='tog'+(store.settings[k]?' on':'');b.setAttribute('aria-label',l);
+    b.onclick=()=>{store.settings[k]=!store.settings[k];save();renderSettings()};d.appendChild(b);t.appendChild(d)}
+}
+
+/* ================= wiring ================= */
+buildBoard();applyLook();
+$$('[data-new]').forEach(b=>b.addEventListener('click',()=>newSudoku(b.dataset.new)));
+$$('[data-rnew]').forEach(b=>b.addEventListener('click',()=>newRooms(+b.dataset.rnew)));
+$$('[data-go]').forEach(b=>b.addEventListener('click',()=>show(b.dataset.go)));
+$('#zenTog').onclick=()=>{store.settings.zen=!store.settings.zen;save();renderHome()};
+$('#dailySud').onclick=()=>{const d=today();if(store.game&&store.game.daily===d&&!store.game.done)openSudoku();else newSudoku('medium',d)};
+$('#dailyRooms').onclick=()=>{const d=today();if(store.rgame&&store.rgame.daily===d&&!store.rgame.done)openRooms();else newRooms(7,d)};
+$('#gBack').onclick=()=>{save();show('home')};$('#rBack').onclick=()=>{save();show('home')};
+$('#gPause').onclick=()=>pauseGame(true);$('#resume').onclick=()=>pauseGame(false);
+$('#tUndo').onclick=undoMove;$('#tErase').onclick=eraseCell;$('#tHint').onclick=hint;$('#tAuto').onclick=autoNotes;
+$('#tNotes').onclick=()=>{if(!G)return;G.notesMode=!G.notesMode;renderSudoku()};
+$('#rUndo').onclick=rUndo;$('#rClear').onclick=rClear;$('#rRestart').onclick=rRestart;$('#rHint').onclick=rHint;
+$('#resetStats').onclick=()=>{modal('<h2>Reset stats?</h2><p class="sub">This clears stats, streaks and badges on this device.</p><div class="row"><button class="btn primary" id="mYes">Reset</button><button class="btn" id="mNo">Cancel</button></div>');
+  $('#mYes').onclick=()=>{store.stats={};store.daily={};store.ach={};save();closeModal();renderSettings()};$('#mNo').onclick=closeModal};
+document.addEventListener('keydown',e=>{
+  if(!$('#game').classList.contains('on')||!G||$('#modal').classList.contains('on'))return;
+  if(e.key>='1'&&e.key<='9')inputDigit(+e.key);
+  else if(e.key==='Backspace'||e.key==='Delete'||e.key==='0')eraseCell();
+  else if(e.key==='n'||e.key==='N'){G.notesMode=!G.notesMode;renderSudoku()}
+  else if((e.key==='z'||e.key==='u')&&!e.shiftKey)undoMove();
+  else if(e.key.startsWith('Arrow')){let i=G.sel<0?40:G.sel;const r=ROW[i],c=COL[i];
+    if(e.key==='ArrowUp')i=((r+8)%9)*9+c;if(e.key==='ArrowDown')i=((r+1)%9)*9+c;if(e.key==='ArrowLeft')i=r*9+(c+8)%9;if(e.key==='ArrowRight')i=r*9+(c+1)%9;selectCell(i);e.preventDefault()}
+});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)save()});
+function setIcon(){try{const c=document.createElement('canvas');c.width=c.height=180;const x=c.getContext('2d');x.fillStyle='#f7f0e6';x.fillRect(0,0,180,180);
+  const img=new Image();img.onload=()=>{x.drawImage(img,15,22,150,136);const I=c.toDataURL('image/png');$('#lnkIcon').href=I;$('#lnkTouch').href=I;
+    const m={name:'Catdoku',short_name:'Catdoku',display:'standalone',background_color:'#f7f0e6',theme_color:'#f7f0e6',icons:[{src:I,sizes:'180x180',type:'image/png'}]};
+    const l=document.createElement('link');l.rel='manifest';l.href='data:application/manifest+json,'+encodeURIComponent(JSON.stringify(m));document.head.appendChild(l)};
+  img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(catSVG('idle','ginger').replace('<svg ','<svg width="150" height="136" '))}catch(e){}}
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+show('home');
+window.Catdoku={genSudoku,solveCount,solveSingles,genRooms,roomsSolve,mulberry32,get G(){return G},get R(){return R},store:()=>store};
+</script>
+</body>
+</html>
